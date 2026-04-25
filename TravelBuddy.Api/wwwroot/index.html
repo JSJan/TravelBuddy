@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelBuddy - உங்கள் பயண நண்பன்</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --accent: #ff6d00;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --success: #059669;
+            --tag-bg: #e8f0fe;
+            --tag-text: #1a56db;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #4285f4 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        header h1 { font-size: 1.75rem; font-weight: 700; }
+        header p { opacity: 0.9; font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0;
+        }
+
+        .tab {
+            padding: 0.75rem 1.25rem;
+            border: none;
+            background: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab:hover { color: var(--primary); }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .filters select, .filters input {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: white;
+            color: var(--text);
+        }
+
+        .filters select:focus, .filters input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+        }
+
+        .filters label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* Cards Grid */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-img-placeholder {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            background: linear-gradient(135deg, #e8f0fe 0%, #fce7f3 100%);
+        }
+
+        .card-body { padding: 1.25rem; }
+
+        .card h3 { font-size: 1.1rem; margin-bottom: 0.15rem; }
+        .card .tamil-name { color: var(--primary); font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .card .description { font-size: 0.88rem; color: var(--text-light); margin-bottom: 0.75rem; }
+
+        .zostel-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.7rem;
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fed7aa;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .zostel-badge:hover { background: #fed7aa; }
+
+        .card-quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .card-quick-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag-region { background: var(--tag-bg); color: var(--tag-text); }
+        .tag-category { background: #fef3c7; color: #92400e; }
+        .tag-offbeat { background: #d1fae5; color: #065f46; }
+        .tag-month { background: #fce7f3; color: #9d174d; }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        /* Detail Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            max-width: 720px;
+            width: 100%;
+            padding: 2rem;
+            position: relative;
+            margin-top: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover { background: var(--bg); }
+
+        .modal h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .modal .tamil-name { color: var(--primary); font-size: 1.1rem; margin-bottom: 0.75rem; }
+
+        .detail-section {
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .detail-section h4 {
+            font-size: 0.95rem;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th { font-weight: 600; color: var(--text-light); font-size: 0.8rem; text-transform: uppercase; }
+
+        .budget-friendly { color: var(--success); font-weight: 600; }
+
+        /* Budget Calculator */
+        .calc-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .calc-form label { font-size: 0.85rem; font-weight: 500; }
+
+        .calc-form select, .calc-form input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .calc-form .form-group { display: flex; flex-direction: column; }
+
+        .btn {
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .budget-result {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .budget-result h3 { margin-bottom: 1rem; }
+
+        .budget-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0;
+            font-size: 0.9rem;
+        }
+
+        .budget-row.total {
+            border-top: 2px solid var(--primary);
+            margin-top: 0.5rem;
+            padding-top: 0.75rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        /* Visa Cards */
+        .visa-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+
+        .visa-card h3 { margin-bottom: 0.15rem; }
+        .visa-card .tamil-name { color: var(--primary); font-size: 0.9rem; margin-bottom: 0.75rem; }
+
+        .visa-detail {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 0.4rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .visa-detail dt { font-weight: 600; color: var(--text-light); }
+        .visa-detail dd { color: var(--text); }
+
+        .visa-badges { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state span { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
+
+        .lang-toggle {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .lang-btn {
+            padding: 0.35rem 0.75rem;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 6px;
+            background: transparent;
+            color: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .lang-btn.active { background: rgba(255,255,255,0.2); border-color: white; }
+
+        .header-row { display: flex; align-items: center; gap: 1rem; }
+
+        @media (max-width: 640px) {
+            .cards { grid-template-columns: 1fr; }
+            .calc-form { grid-template-columns: 1fr; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .modal { padding: 1.25rem; margin-top: 1rem; }
+            .header-row { flex-direction: column; align-items: flex-start; }
+            .lang-toggle { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-row">
+                <div>
+                    <h1>🧳 TravelBuddy</h1>
+                    <p>உங்கள் பயண நண்பன் — Your Travel Companion</p>
+                </div>
+                <div class="lang-toggle">
+                    <button class="lang-btn active" onclick="setLang('en')" id="lang-en">English</button>
+                    <button class="lang-btn" onclick="setLang('ta')" id="lang-ta">தமிழ்</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('destinations')">Destinations</button>
+            <button class="tab" onclick="switchTab('discover')">🤖 AI Discover</button>
+            <button class="tab" onclick="switchTab('budget')">Budget Calculator</button>
+            <button class="tab" onclick="switchTab('visa')">Visa Guide</button>
+            <button class="tab" onclick="switchTab('monthly')">Monthly Guide</button>
+        </div>
+
+        <!-- Destinations Tab -->
+        <div id="tab-destinations" class="tab-content active">
+            <div class="filters">
+                <select id="filter-region" onchange="loadDestinations()">
+                    <option value="">All Regions</option>
+                    <option value="Chennai">Within Chennai</option>
+                    <option value="AroundChennai">Around Chennai</option>
+                    <option value="SouthIndia">South India</option>
+                    <option value="NorthIndia">North India</option>
+                    <option value="International">International</option>
+                </select>
+                <select id="filter-category" onchange="loadDestinations()">
+                    <option value="">All Categories</option>
+                    <option value="Beach">🏖️ Beach</option>
+                    <option value="Mountain">🏔️ Mountain</option>
+                    <option value="Temple">🛕 Temple</option>
+                    <option value="Heritage">🏛️ Heritage</option>
+                    <option value="Urban">🏙️ Urban</option>
+                    <option value="Offbeat">🌿 Offbeat</option>
+                </select>
+                <label>
+                    <input type="checkbox" id="filter-offbeat" onchange="loadDestinations()">
+                    Hidden gems only
+                </label>
+            </div>
+            <div id="destinations-grid" class="cards"></div>
+        </div>
+
+        <!-- AI Discover Tab -->
+        <div id="tab-discover" class="tab-content">
+            <div style="max-width:700px;margin-bottom:1.5rem">
+                <h3 style="margin-bottom:0.75rem">🤖 Ask AI for Travel Ideas</h3>
+                <p style="color:var(--text-light);font-size:0.9rem;margin-bottom:1rem">
+                    Ask anything — "Best beach destinations under ₹3000/day in December" or "Offbeat mountain trips from Chennai"
+                </p>
+                <div style="display:flex;gap:0.5rem;margin-bottom:1rem">
+                    <input type="text" id="ai-query" placeholder="Where should I travel next?" 
+                        style="flex:1;padding:0.75rem 1rem;border:2px solid var(--border);border-radius:8px;font-size:1rem"
+                        onkeydown="if(event.key==='Enter')discoverAi()">
+                    <button class="btn btn-primary" onclick="discoverAi()" style="white-space:nowrap">✨ Discover</button>
+                </div>
+                <div class="filters" style="margin-bottom:0">
+                    <select id="ai-region">
+                        <option value="">Any Region</option>
+                        <option value="India">India</option>
+                        <option value="Asia">Asia</option>
+                        <option value="Europe">Europe</option>
+                        <option value="International">Worldwide</option>
+                    </select>
+                    <select id="ai-style">
+                        <option value="">Any Style</option>
+                        <option value="Beach">🏖️ Beach</option>
+                        <option value="Mountain">🏔️ Mountain</option>
+                        <option value="Heritage">🏛️ Heritage</option>
+                        <option value="Offbeat">🌿 Offbeat</option>
+                        <option value="Adventure">🧗 Adventure</option>
+                    </select>
+                    <input type="number" id="ai-budget" placeholder="Budget ₹/day" min="500" max="50000" style="width:140px">
+                    <select id="ai-month">
+                        <option value="">Any Month</option>
+                        <option value="1">January</option><option value="2">February</option>
+                        <option value="3">March</option><option value="4">April</option>
+                        <option value="5">May</option><option value="6">June</option>
+                        <option value="7">July</option><option value="8">August</option>
+                        <option value="9">September</option><option value="10">October</option>
+                        <option value="11">November</option><option value="12">December</option>
+                    </select>
+                </div>
+            </div>
+            <div id="ai-loading" style="display:none;text-align:center;padding:2rem;color:var(--text-light)">
+                <div style="font-size:2rem;margin-bottom:0.5rem">🔍</div>
+                Finding amazing destinations for you...
+            </div>
+            <div id="ai-results"></div>
+        </div>
+
+        <!-- Budget Calculator Tab -->
+        <div id="tab-budget" class="tab-content">
+            <div class="calc-form">
+                <div class="form-group">
+                    <label for="budget-dest">Destination</label>
+                    <select id="budget-dest"></select>
+                </div>
+                <div class="form-group">
+                    <label for="budget-level">Budget Level</label>
+                    <select id="budget-level">
+                        <option value="Budget">Budget (சிக்கனம்)</option>
+                        <option value="Mid" selected>Mid-Range (நடுத்தரம்)</option>
+                        <option value="Luxury">Luxury (ஆடம்பரம்)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="budget-days">Number of Days</label>
+                    <input type="number" id="budget-days" min="1" max="30" value="3">
+                </div>
+                <div class="form-group">
+                    <label for="budget-people">Number of People</label>
+                    <input type="number" id="budget-people" min="1" max="20" value="2">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="calculateBudget()">Calculate Budget</button>
+            <div id="budget-result"></div>
+        </div>
+
+        <!-- Visa Guide Tab -->
+        <div id="tab-visa" class="tab-content">
+            <div id="visa-grid" class="cards"></div>
+        </div>
+
+        <!-- Monthly Guide Tab -->
+        <div id="tab-monthly" class="tab-content">
+            <div class="filters">
+                <select id="filter-month" onchange="loadByMonth()">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4" selected>April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+            </div>
+            <div id="monthly-grid" class="cards"></div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" id="modal-content"></div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+        let allDestinations = [];
+
+        // Language toggle
+        function setLang(lang) {
+            currentLang = lang;
+            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+            document.getElementById('lang-ta').classList.toggle('active', lang === 'ta');
+            loadDestinations();
+            loadByMonth();
+            loadVisa();
+        }
+
+        function getName(item) {
+            return currentLang === 'ta' && item.nameTamil ? item.nameTamil : item.name;
+        }
+
+        function getDesc(item) {
+            return currentLang === 'ta' && item.descriptionTamil ? item.descriptionTamil : item.description;
+        }
+
+        // Tab switching
+        function switchTab(name) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            event.target.classList.add('active');
+
+            if (name === 'visa') loadVisa();
+            if (name === 'monthly') loadByMonth();
+            if (name === 'budget') loadBudgetDropdown();
+            if (name === 'discover') document.getElementById('ai-query').focus();
+        }
+
+        // Category emoji map
+        const categoryEmoji = {
+            'Beach': '🏖️', 'Mountain': '🏔️', 'Temple': '🛕',
+            'Heritage': '🏛️', 'Urban': '🏙️', 'Offbeat': '🌿'
+        };
+
+        const regionLabels = {
+            'Chennai': 'Chennai', 'AroundChennai': 'Around Chennai',
+            'SouthIndia': 'South India', 'NorthIndia': 'North India',
+            'International': 'International'
+        };
+
+        // Destinations
+        async function loadDestinations() {
+            const region = document.getElementById('filter-region').value;
+            const category = document.getElementById('filter-category').value;
+            const offbeat = document.getElementById('filter-offbeat').checked;
+
+            let url = '/api/destinations?';
+            if (region) url += `region=${region}&`;
+            if (category) url += `category=${category}&`;
+            if (offbeat) url += 'offbeatOnly=true&';
+
+            const res = await fetch(url);
+            const data = await res.json();
+            allDestinations = data;
+            renderDestinations(data, 'destinations-grid');
+        }
+
+        function renderDestinations(data, containerId) {
+            const grid = document.getElementById(containerId);
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><span>🗺️</span>No destinations found. Try different filters.</div>';
+                return;
+            }
+
+            grid.innerHTML = data.map(d => `
+                <div class="card" onclick="openDetail(${d.id})">
+                    ${d.imageUrl
+                        ? `<img class="card-img" src="${d.imageUrl}" alt="${d.name}" onerror="this.outerHTML='<div class=card-img-placeholder>${categoryEmoji[d.category] || '📍'}</div>'">`
+                        : `<div class="card-img-placeholder">${categoryEmoji[d.category] || '📍'}</div>`
+                    }
+                    <div class="card-body">
+                        <h3>${categoryEmoji[d.category] || '📍'} ${getName(d)}</h3>
+                        <div class="tamil-name">${currentLang === 'en' ? d.nameTamil : d.name}</div>
+                        <div class="description">${getDesc(d)}</div>
+                        <div class="tags">
+                            <span class="tag tag-region">${regionLabels[d.region] || d.region}</span>
+                            <span class="tag tag-category">${d.category}</span>
+                            ${d.isOffbeat ? '<span class="tag tag-offbeat">Hidden Gem</span>' : ''}
+                        </div>
+                        <div class="card-meta">
+                            <span>📅 ${d.bestMonths}</span>
+                            <span>📍 ${d.state || d.country}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Detail Modal
+        async function openDetail(id) {
+            const res = await fetch(`/api/destinations/${id}`);
+            const d = await res.json();
+            const modal = document.getElementById('modal-content');
+
+            let zostelHtml = '';
+            const zostelAccom = d.accommodationOptions?.find(a => a.type === 'Zostel');
+            const zostelLink = d.links?.find(l => l.title?.includes('Zostel'));
+            if (zostelAccom || zostelLink) {
+                const url = zostelAccom?.bookingUrl || zostelLink?.url || 'https://www.zostel.com';
+                zostelHtml = `
+                    <div style="margin-top:1rem;padding:0.75rem 1rem;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+                        <span style="font-size:1.3rem">🏠</span>
+                        <div style="flex:1;min-width:200px">
+                            <strong style="color:#c2410c">Zostel Available!</strong>
+                            <span style="font-size:0.85rem;color:var(--text-light);margin-left:0.5rem">${zostelAccom ? `₹${zostelAccom.pricePerNightMin} – ₹${zostelAccom.pricePerNightMax}/night` : ''}</span>
+                        </div>
+                        <a href="${encodeURI(url)}" target="_blank" rel="noopener noreferrer"
+                           class="zostel-badge" onclick="event.stopPropagation()">
+                            🔗 Check Availability on Zostel.com
+                        </a>
+                    </div>`;
+            }
+
+            let nearbyHtml = '';
+            const mapsLink = d.links?.find(l => l.type === 'GoogleMaps');
+            if (mapsLink) {
+                nearbyHtml = `
+                    <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+                        <a href="${encodeURI(mapsLink.url)}" target="_blank" rel="noopener noreferrer"
+                           style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;background:#e8f5e9;color:#2e7d32;border-radius:6px;font-size:0.85rem;text-decoration:none">
+                            📍 Nearby Hotels & Restaurants
+                        </a>
+                        <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(d.name)}" target="_blank" rel="noopener noreferrer"
+                           style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;background:#e3f2fd;color:#1565c0;border-radius:6px;font-size:0.85rem;text-decoration:none">
+                            🏨 Check Hotel Availability
+                        </a>
+                    </div>`;
+            }
+
+            let itineraryHtml = '';
+            if (d.itinerary && d.itinerary.length > 0) {
+                itineraryHtml = `
+                    <div class="detail-section">
+                        <h4>📋 Realistic Itinerary</h4>
+                        ${d.itinerary.map(day => `
+                            <div style="margin-bottom:1rem;padding:0.75rem;background:var(--bg);border-radius:8px;border-left:3px solid var(--primary)">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem">
+                                    <strong style="font-size:0.95rem">Day ${day.dayNumber}: ${day.title}</strong>
+                                    <span style="font-size:0.8rem;color:var(--success);font-weight:600">~₹${day.estimatedCostPerPerson}/person</span>
+                                </div>
+                                <p style="font-size:0.88rem;color:var(--text-light);margin-bottom:0.35rem">${day.description}</p>
+                                ${day.activities ? `<p style="font-size:0.82rem"><strong>🎯 Activities:</strong> ${day.activities}</p>` : ''}
+                                ${day.mealTip ? `<p style="font-size:0.82rem;margin-top:0.25rem"><strong>🍛 Food Tip:</strong> ${day.mealTip}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+
+            let costsHtml = '';
+            if (d.costEstimates && d.costEstimates.length > 0) {
+                costsHtml = `
+                    <div class="detail-section">
+                        <h4>💰 Cost Estimates</h4>
+                        <table>
+                            <thead><tr>
+                                <th>Level</th><th>Stay/Night</th><th>Food/Day</th>
+                                <th>Transport/Day</th><th>Entry Fees</th><th>Days</th><th>Total</th>
+                            </tr></thead>
+                            <tbody>
+                                ${d.costEstimates.map(c => `<tr>
+                                    <td>${c.budgetLevel}</td>
+                                    <td>₹${c.accommodationPerNight}</td>
+                                    <td>₹${c.foodPerDay}</td>
+                                    <td>₹${c.localTransportPerDay}</td>
+                                    <td>₹${c.entryFeesTotal}</td>
+                                    <td>${c.suggestedDays}</td>
+                                    <td><strong>₹${c.totalEstimate}</strong></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>`;
+            }
+
+            let accomHtml = '';
+            if (d.accommodationOptions && d.accommodationOptions.length > 0) {
+                accomHtml = `
+                    <div class="detail-section">
+                        <h4>🏨 Where to Stay</h4>
+                        <table>
+                            <thead><tr>
+                                <th>Type</th><th>Name</th><th>Price/Night</th><th>Book On</th><th>Amenities</th>
+                            </tr></thead>
+                            <tbody>
+                                ${d.accommodationOptions.map(a => `<tr>
+                                    <td>${getAccomEmoji(a.type)} ${formatAccomType(a.type)}</td>
+                                    <td>${a.name}</td>
+                                    <td>₹${a.pricePerNightMin} – ₹${a.pricePerNightMax}</td>
+                                    <td>${a.bookingPlatform}</td>
+                                    <td>${a.amenities || '-'}
+                                        ${a.isBudgetFriendly ? '<br><span class="budget-friendly">✓ Budget Friendly</span>' : ''}
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                        <p style="font-size:0.75rem;color:var(--text-light);margin-top:0.5rem">Prices last verified: ${d.accommodationOptions[0]?.lastRevisedDate || 'N/A'}</p>
+                    </div>`;
+            }
+
+            let travelHtml = '';
+            if (d.travelOptions && d.travelOptions.length > 0) {
+                travelHtml = `
+                    <div class="detail-section">
+                        <h4>🚆 Travel from Chennai</h4>
+                        <table>
+                            <thead><tr>
+                                <th>Mode</th><th>Cost Range</th><th>Duration</th><th>Tip</th>
+                            </tr></thead>
+                            <tbody>
+                                ${d.travelOptions.map(t => `<tr>
+                                    <td>${getModeEmoji(t.mode)} ${t.mode}</td>
+                                    <td>₹${t.estimatedCostMin} – ₹${t.estimatedCostMax}</td>
+                                    <td>${t.estimatedDuration}</td>
+                                    <td>${t.bookingTip || '-'}
+                                        ${t.isBudgetFriendly ? '<br><span class="budget-friendly">✓ Budget Friendly</span>' : ''}
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                        <p style="font-size:0.75rem;color:var(--text-light);margin-top:0.5rem">Prices last verified: ${d.travelOptions[0]?.lastRevisedDate || 'N/A'}</p>
+                    </div>`;
+            }
+
+            let linksHtml = '';
+            if (d.links && d.links.length > 0) {
+                const linkEmoji = {
+                    'InstagramHashtag': '📸', 'InstagramAccount': '📸',
+                    'YouTubeSearch': '▶️', 'YouTubeChannel': '▶️', 'YouTubeVideo': '▶️',
+                    'BookingLink': '🏨', 'ReviewSite': '⭐', 'OfficialSite': '🌐', 'GoogleMaps': '📍'
+                };
+                linksHtml = `
+                    <div class="detail-section">
+                        <h4>🔗 Explore More</h4>
+                        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.5rem">
+                            ${d.links.map(l => `
+                                <a href="${encodeURI(l.url)}" target="_blank" rel="noopener noreferrer"
+                                   style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.4rem 0.75rem;
+                                          background:var(--tag-bg);color:var(--tag-text);border-radius:6px;font-size:0.85rem;
+                                          text-decoration:none;transition:background 0.2s"
+                                   title="${l.description || l.title}">
+                                    ${linkEmoji[l.type] || '🔗'} ${l.title}
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            modal.innerHTML = `
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <h2>${categoryEmoji[d.category] || '📍'} ${getName(d)}</h2>
+                <div class="tamil-name">${currentLang === 'en' ? d.nameTamil : d.name}</div>
+                <p style="margin-top:0.75rem">${getDesc(d)}</p>
+                <p style="margin-top:0.5rem;color:var(--text-light);font-size:0.88rem">
+                    ${currentLang === 'en' ? d.descriptionTamil : d.description}
+                </p>
+                <div class="tags" style="margin-top:0.75rem">
+                    <span class="tag tag-region">${regionLabels[d.region] || d.region}</span>
+                    <span class="tag tag-category">${d.category}</span>
+                    ${d.isOffbeat ? '<span class="tag tag-offbeat">Hidden Gem</span>' : ''}
+                    <span class="tag tag-month">📅 ${d.bestMonths}</span>
+                </div>
+                <p style="margin-top:0.75rem;font-size:0.85rem;color:var(--text-light)">
+                    📍 ${d.state ? d.state + ', ' : ''}${d.country} &nbsp;|&nbsp;
+                    🌐 ${d.latitude.toFixed(4)}, ${d.longitude.toFixed(4)}
+                </p>
+                ${zostelHtml}
+                ${nearbyHtml}
+                ${itineraryHtml}
+                ${costsHtml}
+                ${accomHtml}
+                ${travelHtml}
+                ${linksHtml}
+            `;
+
+            document.getElementById('modal-overlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function getModeEmoji(mode) {
+            const map = {
+                'Flight': '✈️', 'Train': '🚆', 'Bus': '🚌', 'Cab': '🚕',
+                'SharedCab': '🚐', 'Auto': '🛺', 'Metro': '🚇',
+                'RentedScooty': '🛵', 'RentedBike': '🏍️', 'SelfDriveCar': '🚙'
+            };
+            return map[mode] || '🚗';
+        }
+
+        function getAccomEmoji(type) {
+            const map = {
+                'Zostel': '🏠', 'BudgetHotel': '🏨', 'MidRangeHotel': '🏩',
+                'LuxuryHotel': '🏰', 'Homestay': '🏡', 'Resort': '🌴'
+            };
+            return map[type] || '🏨';
+        }
+
+        function formatAccomType(type) {
+            const map = {
+                'Zostel': 'Zostel / Hostel', 'BudgetHotel': 'Budget Hotel',
+                'MidRangeHotel': 'Mid-Range Hotel', 'LuxuryHotel': 'Luxury Hotel',
+                'Homestay': 'Homestay', 'Resort': 'Resort'
+            };
+            return map[type] || type;
+        }
+
+        function closeModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('modal-overlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Budget Calculator
+        async function loadBudgetDropdown() {
+            if (document.getElementById('budget-dest').options.length > 1) return;
+            const res = await fetch('/api/destinations');
+            const data = await res.json();
+            const sel = document.getElementById('budget-dest');
+            sel.innerHTML = data.map(d => `<option value="${d.id}">${getName(d)} (${regionLabels[d.region] || d.region})</option>`).join('');
+        }
+
+        async function calculateBudget() {
+            const body = {
+                destinationId: parseInt(document.getElementById('budget-dest').value),
+                numberOfDays: parseInt(document.getElementById('budget-days').value),
+                numberOfPeople: parseInt(document.getElementById('budget-people').value),
+                budgetLevel: document.getElementById('budget-level').value
+            };
+
+            const res = await fetch('/api/budget/calculate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+
+            const container = document.getElementById('budget-result');
+
+            if (!res.ok) {
+                container.innerHTML = '<div class="budget-result"><p style="color:#dc2626">No cost data available for this destination and budget level. Try a different combination.</p></div>';
+                return;
+            }
+
+            const r = await res.json();
+            let travelHtml = '';
+            if (r.travelOptions && r.travelOptions.length > 0) {
+                travelHtml = `
+                    <div style="margin-top:1rem">
+                        <h4 style="margin-bottom:0.5rem">🚆 Travel Options from Chennai</h4>
+                        ${r.travelOptions.map(t => `
+                            <div style="font-size:0.88rem;padding:0.3rem 0">
+                                ${getModeEmoji(t.mode)} <strong>${t.mode}</strong>: ₹${t.estimatedCostMin} – ₹${t.estimatedCostMax}
+                                (${t.estimatedDuration})
+                                ${t.isBudgetFriendly ? '<span class="budget-friendly">✓ Budget</span>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+
+            container.innerHTML = `
+                <div class="budget-result">
+                    <h3>Trip to ${r.destinationName} — ${r.budgetLevel} Level</h3>
+                    <p style="color:var(--text-light);font-size:0.88rem;margin-bottom:0.75rem">
+                        ${r.numberOfDays} days, ${r.numberOfPeople} ${r.numberOfPeople === 1 ? 'person' : 'people'}
+                    </p>
+                    <div class="budget-row"><span>🏨 Accommodation</span><span>₹${r.accommodationTotal}</span></div>
+                    <div class="budget-row"><span>🍛 Food</span><span>₹${r.foodTotal}</span></div>
+                    <div class="budget-row"><span>🚗 Local Transport</span><span>₹${r.localTransportTotal}</span></div>
+                    <div class="budget-row"><span>🎟️ Entry Fees</span><span>₹${r.entryFeesTotal}</span></div>
+                    <div class="budget-row total"><span>Grand Total</span><span>₹${r.grandTotal}</span></div>
+                    ${travelHtml}
+                </div>
+            `;
+        }
+
+        // Visa Guide
+        async function loadVisa() {
+            const res = await fetch('/api/visa');
+            const data = await res.json();
+            const grid = document.getElementById('visa-grid');
+
+            grid.innerHTML = data.map(v => `
+                <div class="visa-card">
+                    <h3>🌍 ${currentLang === 'ta' ? v.countryTamil : v.country}</h3>
+                    <div class="tamil-name">${currentLang === 'ta' ? v.country : v.countryTamil}</div>
+                    <dl class="visa-detail">
+                        <dt>Visa Type</dt><dd>${v.visaType}</dd>
+                        <dt>Cost</dt><dd>₹${v.estimatedCostINR}</dd>
+                        <dt>Processing</dt><dd>${v.processingTime}</dd>
+                        <dt>Documents</dt><dd>${currentLang === 'ta' ? v.requiredDocumentsTamil : v.requiredDocuments}</dd>
+                    </dl>
+                    <div class="visa-badges">
+                        ${v.isVisaOnArrival ? '<span class="badge badge-green">Visa on Arrival</span>' : ''}
+                        ${v.isVisaFree ? '<span class="badge badge-blue">Visa Free</span>' : ''}
+                    </div>
+                    ${v.notes ? `<p style="margin-top:0.75rem;font-size:0.85rem;color:var(--text-light)">${v.notes}</p>` : ''}
+                    ${v.embassyUrl ? `<a href="${encodeURI(v.embassyUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;display:inline-block;margin-top:0.5rem">Embassy Website ↗</a>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Monthly Guide
+        async function loadByMonth() {
+            const month = document.getElementById('filter-month').value;
+            const res = await fetch(`/api/destinations/by-month/${month}`);
+            const data = await res.json();
+            renderDestinations(data, 'monthly-grid');
+        }
+
+        // AI Discover
+        async function discoverAi() {
+            const query = document.getElementById('ai-query').value.trim();
+            const region = document.getElementById('ai-region').value;
+            const style = document.getElementById('ai-style').value;
+            const budgetVal = document.getElementById('ai-budget').value;
+            const monthVal = document.getElementById('ai-month').value;
+
+            if (!query && !region && !style) {
+                document.getElementById('ai-query').placeholder = 'Type something like "Best beaches in December"...';
+                document.getElementById('ai-query').focus();
+                return;
+            }
+
+            document.getElementById('ai-loading').style.display = 'block';
+            document.getElementById('ai-results').innerHTML = '';
+
+            try {
+                const body = {
+                    query: query || null,
+                    region: region || null,
+                    travelStyle: style || null,
+                    budgetPerDayINR: budgetVal ? parseInt(budgetVal) : null,
+                    month: monthVal ? parseInt(monthVal) : null
+                };
+
+                const res = await fetch('/api/discover', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await res.json();
+                renderAiResults(data);
+            } catch (err) {
+                document.getElementById('ai-results').innerHTML = 
+                    '<p style="color:#dc2626;text-align:center;padding:1rem">Something went wrong. Please try again.</p>';
+            } finally {
+                document.getElementById('ai-loading').style.display = 'none';
+            }
+        }
+
+        function renderAiResults(data) {
+            const container = document.getElementById('ai-results');
+            if (!data.suggestions || data.suggestions.length === 0) {
+                container.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--text-light)">No suggestions found. Try a different query!</p>';
+                return;
+            }
+
+            const socialIcon = (type) => ({ instagram: '📸', youtube: '▶️', maps: '📍', booking: '🏨', tripadvisor: '⭐' }[type] || '🔗');
+
+            container.innerHTML = `
+                <div class="cards">
+                    ${data.suggestions.map(s => `
+                        <div class="card" style="cursor:default">
+                            <div class="card-body">
+                                <div class="card-header">
+                                    <h3>${categoryEmoji[s.category] || '📍'} ${s.name}</h3>
+                                    <span class="tag tag-region">${s.country}</span>
+                                </div>
+                                <p style="margin:0.5rem 0;font-size:0.9rem">${s.whyVisit}</p>
+                                <div class="tags" style="margin:0.5rem 0">
+                                    <span class="tag tag-category">${s.category}</span>
+                                    <span class="tag tag-month">📅 ${s.bestMonths}</span>
+                                    <span class="tag" style="background:#ecfdf5;color:#059669">💰 ${s.estimatedBudgetPerDay}</span>
+                                </div>
+                                ${s.topAttractions && s.topAttractions.length > 0 ? `
+                                    <div style="margin:0.5rem 0;font-size:0.85rem">
+                                        <strong>Top spots:</strong> ${s.topAttractions.join(' • ')}
+                                    </div>
+                                ` : ''}
+                                ${s.socialLinks ? `
+                                    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border)">
+                                        ${s.socialLinks.instagramHashtag ? `<a href="${encodeURI(s.socialLinks.instagramHashtag)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.25rem;padding:0.3rem 0.6rem;background:#fce4ec;color:#c2185b;border-radius:5px;font-size:0.8rem;text-decoration:none">📸 Instagram</a>` : ''}
+                                        ${s.socialLinks.youTubeSearch ? `<a href="${encodeURI(s.socialLinks.youTubeSearch)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.25rem;padding:0.3rem 0.6rem;background:#ffebee;color:#d32f2f;border-radius:5px;font-size:0.8rem;text-decoration:none">▶️ YouTube</a>` : ''}
+                                        ${s.socialLinks.googleMapsSearch ? `<a href="${encodeURI(s.socialLinks.googleMapsSearch)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.25rem;padding:0.3rem 0.6rem;background:#e8f5e9;color:#2e7d32;border-radius:5px;font-size:0.8rem;text-decoration:none">📍 Maps</a>` : ''}
+                                        ${s.socialLinks.bookingSearch ? `<a href="${encodeURI(s.socialLinks.bookingSearch)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.25rem;padding:0.3rem 0.6rem;background:#e3f2fd;color:#1565c0;border-radius:5px;font-size:0.8rem;text-decoration:none">🏨 Booking</a>` : ''}
+                                        ${s.socialLinks.tripAdvisorSearch ? `<a href="${encodeURI(s.socialLinks.tripAdvisorSearch)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.25rem;padding:0.3rem 0.6rem;background:#fff3e0;color:#e65100;border-radius:5px;font-size:0.8rem;text-decoration:none">⭐ TripAdvisor</a>` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                ${data.disclaimer ? `<p style="text-align:center;font-size:0.8rem;color:var(--text-light);margin-top:1rem;font-style:italic">${data.disclaimer}</p>` : ''}
+            `;
+        }
+
+        // Keyboard close for modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Initial load
+        loadDestinations();
+    </script>
+</body>
+</html>
